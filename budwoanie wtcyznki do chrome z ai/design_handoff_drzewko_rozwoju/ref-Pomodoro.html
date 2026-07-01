@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przypominacz przerw — Pomodoro 45/10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Chakra+Petch:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#04060d; --accent:#3fc6ff; --accent2:#7ad6ff; --deep:#0a2a44;
+    --break:#46e6a0; --warn:#ffb13f; --bad:#ff5a6e;
+    --ink:#dceaf7; --soft:#7d96b3; --line:#1d3a5c;
+    --font-display:"Orbitron",sans-serif; --font-head:"Chakra Petch",sans-serif; --font-body:"Rajdhani",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  body{min-height:100vh;color:var(--ink);font-family:var(--font-body);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:34px 18px;overflow-x:hidden;}
+  .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb,var(--phc,var(--accent)) 18%, transparent), transparent 60%),
+      linear-gradient(transparent 39px, color-mix(in srgb,var(--accent) 7%, transparent) 39px 40px),
+      linear-gradient(90deg, transparent 39px, color-mix(in srgb,var(--accent) 7%, transparent) 39px 40px);
+    background-size:auto, 40px 40px, 40px 40px;
+    mask-image:radial-gradient(ellipse 90% 80% at 50% 35%, #000 30%, transparent 85%);transition:background .6s;}
+
+  .cap{position:relative;z-index:1;font-family:var(--font-display);font-size:11px;letter-spacing:4px;color:var(--soft);text-transform:uppercase;}
+
+  /* reminder banner */
+  .banner{position:relative;z-index:2;width:min(440px,94vw);min-height:0;height:0;overflow:hidden;opacity:0;
+    transition:height .35s, opacity .35s;}
+  .banner.show{height:60px;opacity:1;}
+  .banner .inner{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;
+    background:color-mix(in srgb,var(--phc) 16%, #060c14);border:1px solid var(--phc);
+    box-shadow:0 0 24px color-mix(in srgb,var(--phc) 30%, transparent);}
+  .banner .bell{font-size:22px;}
+  .banner .btxt b{font-family:var(--font-head);font-size:16px;display:block;color:#fff;letter-spacing:.5px;}
+  .banner .btxt span{font-size:13px;color:var(--soft);}
+
+  /* main timer panel */
+  .panel{position:relative;z-index:1;width:min(440px,94vw);background:#0a1322cc;border:1px solid var(--phc,var(--line));
+    border-radius:18px;padding:30px 28px 26px;backdrop-filter:blur(3px);text-align:center;
+    box-shadow:inset 0 0 30px color-mix(in srgb,var(--phc) 8%, transparent), 0 0 30px color-mix(in srgb,var(--phc) 16%, transparent);}
+  .panel .bracket{position:absolute;width:16px;height:16px;border:2px solid var(--phc);pointer-events:none;filter:drop-shadow(0 0 5px var(--phc));}
+  .bracket.tl{top:-1px;left:-1px;border-right:none;border-bottom:none;border-top-left-radius:18px;}
+  .bracket.tr{top:-1px;right:-1px;border-left:none;border-bottom:none;border-top-right-radius:18px;}
+  .bracket.bl{bottom:-1px;left:-1px;border-right:none;border-top:none;border-bottom-left-radius:18px;}
+  .bracket.br{bottom:-1px;right:-1px;border-left:none;border-top:none;border-bottom-right-radius:18px;}
+
+  .phase-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:12px;font-weight:700;
+    letter-spacing:3px;color:var(--phc);text-transform:uppercase;border:1px solid var(--phc);border-radius:30px;padding:5px 14px;
+    text-shadow:0 0 10px color-mix(in srgb,var(--phc) 60%, transparent);}
+  .phase-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--phc);box-shadow:0 0 8px var(--phc);}
+
+  .ring-wrap{position:relative;width:236px;height:236px;margin:18px auto 8px;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:#0e1a2e;stroke-width:12;}
+  .ring-fg{fill:none;stroke:var(--phc);stroke-width:12;stroke-linecap:round;
+    filter:drop-shadow(0 0 6px var(--phc));}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .time{font-family:var(--font-display);font-weight:800;font-size:56px;line-height:1;color:#fff;letter-spacing:1px;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 22px color-mix(in srgb,var(--phc) 50%, transparent);}
+  .sub{font-family:var(--font-body);font-size:15px;color:var(--soft);margin-top:6px;letter-spacing:1px;}
+  .sub b{color:var(--phc);font-weight:700;}
+
+  /* warning state (ostatnie 2 min przerwy) */
+  .panel.warn{animation:pulse 1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:inset 0 0 30px color-mix(in srgb,var(--phc) 10%, transparent),0 0 26px color-mix(in srgb,var(--phc) 22%, transparent);}
+    50%{box-shadow:inset 0 0 40px color-mix(in srgb,var(--phc) 22%, transparent),0 0 48px color-mix(in srgb,var(--phc) 55%, transparent);}}
+
+  .controls{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;}
+  .btn{font-family:var(--font-head);font-weight:600;font-size:14px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+    border-radius:10px;padding:11px 20px;border:1px solid var(--phc);color:#04121d;background:var(--phc);transition:.15s;}
+  .btn:hover{filter:brightness(1.1);box-shadow:0 0 16px color-mix(in srgb,var(--phc) 45%, transparent);}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+  .btn.ghost:hover{border-color:var(--phc);color:var(--phc);box-shadow:none;}
+
+  .footer{position:relative;z-index:1;display:flex;align-items:center;gap:14px;font-family:var(--font-body);font-size:14px;color:var(--soft);}
+  .demo{display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .demo .sw{width:42px;height:23px;border-radius:30px;background:#1d2c44;border:1px solid var(--line);position:relative;transition:.2s;}
+  .demo .sw::before{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#7d96b3;top:2px;left:2px;transition:.2s;}
+  .demo.on .sw{background:var(--accent);border-color:var(--accent);}
+  .demo.on .sw::before{transform:translateX(19px);background:#04121d;}
+  .cycles{font-family:var(--font-display);font-size:12px;letter-spacing:1px;color:var(--soft);}
+  .cycles b{color:var(--accent2);}
+
+  ::selection{background:var(--accent);color:#04060d;}
+
+  /* ===== wybór przedmiotów sesji ===== */
+  .picker{position:relative;z-index:1;width:min(440px,94vw);background:#0a1322cc;border:1px solid var(--line);
+    border-radius:16px;padding:15px 16px 16px;backdrop-filter:blur(3px);}
+  .picker-head{display:flex;align-items:baseline;gap:10px;margin-bottom:11px;}
+  .picker-head .k{font-family:var(--font-display);font-size:11px;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;
+    text-shadow:0 0 10px color-mix(in srgb,var(--accent) 50%, transparent);}
+  .picker-head .sel{margin-left:auto;font-family:var(--font-body);font-size:13px;color:var(--soft);letter-spacing:.3px;}
+  .picker-head .sel b{color:var(--accent2);font-weight:700;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{font-family:var(--font-head);font-weight:500;font-size:13.5px;letter-spacing:.3px;color:var(--soft);
+    background:#0c1626;border:1px solid var(--line);border-radius:30px;padding:6px 13px;cursor:pointer;transition:.13s;
+    display:inline-flex;align-items:center;gap:6px;user-select:none;}
+  .chip:hover{border-color:color-mix(in srgb,var(--accent) 45%, transparent);color:var(--ink);}
+  .chip.on{background:color-mix(in srgb,var(--accent) 18%, transparent);border-color:var(--accent);color:#fff;
+    box-shadow:0 0 12px color-mix(in srgb,var(--accent) 28%, transparent);}
+  .chip.on::before{content:"✓";font-size:11px;color:var(--accent);}
+  .chip .lv{font-family:var(--font-display);font-size:10px;color:var(--soft);opacity:.7;}
+  .chip.on .lv{color:var(--accent2);opacity:1;}
+
+  /* linia "ta sesja" w timerze */
+  .session-line{font-family:var(--font-body);font-size:13px;color:var(--soft);letter-spacing:.4px;margin-top:2px;min-height:18px;}
+  .session-line b{color:var(--accent);font-weight:600;}
+</style>
+</head>
+<body>
+  <div class="bgfx" id="bgfx"></div>
+  <div class="cap">Przypominacz przerw · rytm 45 / 10</div>
+
+  <div class="picker" id="picker">
+    <div class="picker-head">
+      <span class="k">◈ Czego się teraz uczysz?</span>
+      <span class="sel" id="picker-sel">nic nie wybrano</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="banner" id="banner">
+    <div class="inner">
+      <span class="bell" id="banner-bell">🔔</span>
+      <div class="btxt"><b id="banner-title">—</b><span id="banner-sub">—</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span>
+
+    <div class="phase-pill" id="phase-pill">NAUKA</div>
+
+    <div class="ring-wrap">
+      <svg width="236" height="236" viewBox="0 0 236 236">
+        <circle class="ring-bg" cx="118" cy="118" r="106"></circle>
+        <circle class="ring-fg" id="ring" cx="118" cy="118" r="106"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="time" id="time">45:00</div>
+        <div class="sub" id="sub">do przerwy</div>
+      </div>
+    </div>
+
+    <div class="session-line" id="session-line">Wybierz przedmiot powyżej, by przypisać czas sesji.</div>
+
+    <div class="controls">
+      <button class="btn" id="startBtn">Start</button>
+      <button class="btn ghost" id="skipBtn">Pomiń fazę</button>
+      <button class="btn ghost" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="cycles" id="cycles">Cykl <b>0</b> · bonus <b>—</b></div>
+    <div class="demo" id="demo"><span class="sw"></span><span>Demo ×60</span></div>
+  </div>
+
+<script>
+(function(){
+  const WORK = 45 * 60;     // 45 min
+  const BREAK = 10 * 60;    // 10 min
+  const WARN_AT = 2 * 60;   // ostatnie 2 min przerwy (po 8 min)
+  const R = 106, CIRC = 2 * Math.PI * R;
+
+  const el = (id) => document.getElementById(id);
+  const ring = el('ring'); ring.style.strokeDasharray = CIRC;
+
+  /* ---- wybór przedmiotów sesji ---- */
+  const SUBJECTS = [
+    {name:"Matematyka",lvl:7},{name:"Algorytmy",lvl:6},{name:"Programowanie",lvl:6},
+    {name:"Fizyka",lvl:5},{name:"Sztuczna intel.",lvl:5},{name:"Chemia",lvl:5},
+    {name:"Angielski",lvl:4},{name:"Bazy danych",lvl:4},{name:"Sieci",lvl:4},
+    {name:"Elektronika",lvl:3},{name:"Mechanika",lvl:3},{name:"Niemiecki",lvl:3},
+    {name:"Statystyka",lvl:2},{name:"Ekonomia",lvl:2},{name:"Filozofia",lvl:1},
+  ];
+  const SKEY = "soloSession_v1";
+  let picked = (()=>{ try{ const r=JSON.parse(localStorage.getItem(SKEY)); return Array.isArray(r)?new Set(r):new Set(); }catch(e){ return new Set(); } })();
+
+  function saveSession(){ try{ localStorage.setItem(SKEY, JSON.stringify([...picked])); }catch(e){} }
+  function updateSessionUI(){
+    el('picker-sel').innerHTML = picked.size
+      ? '<b>' + picked.size + '</b> ' + (picked.size===1?'przedmiot':'przedmioty')
+      : 'nic nie wybrano';
+    const names = [...picked];
+    el('session-line').innerHTML = names.length
+      ? 'Ta sesja: ' + names.map(n=>'<b>'+n+'</b>').join(' · ')
+      : 'Wybierz przedmiot powyżej, by przypisać czas sesji.';
+  }
+  function renderChips(){
+    el('chips').innerHTML = SUBJECTS.map(s =>
+      '<span class="chip' + (picked.has(s.name)?' on':'') + '" data-n="' + s.name + '">' +
+      s.name + ' <span class="lv">L' + s.lvl + '</span></span>'
+    ).join('');
+    el('chips').querySelectorAll('.chip').forEach(c => {
+      c.onclick = () => {
+        const n = c.dataset.n;
+        if (picked.has(n)) picked.delete(n); else picked.add(n);
+        c.classList.toggle('on', picked.has(n));
+        saveSession(); updateSessionUI();
+      };
+    });
+  }
+  renderChips(); updateSessionUI();
+
+  let phase = 'work';      // 'work' | 'break'
+  let remaining = WORK;
+  let running = false;
+  let cycles = 0;          // ukończone cykle 45/10
+  let demo = false;
+  let warned = false;
+  let tickAcc = 0;
+  let last = null;
+
+  function bonusFor(cycle){
+    // 1. cykl +20%, 2. i kolejne +30% (maks)
+    if (cycle <= 0) return '—';
+    return cycle === 1 ? '+20%' : '+30%';
+  }
+
+  function phaseColor(){
+    if (phase === 'work') return '#3fc6ff';
+    return remaining <= WARN_AT ? '#ffb13f' : '#46e6a0';
+  }
+
+  function setPhaseVars(){
+    const c = phaseColor();
+    document.documentElement.style.setProperty('--phc', c);
+    el('bgfx').style.setProperty('--phc', c);
+    // SVG stroke nie zawsze przejmuje var(--phc) na żywo — ustawiamy wprost
+    ring.style.stroke = c;
+    ring.style.filter = 'drop-shadow(0 0 6px ' + c + ')';
+  }
+
+  function fmt(s){ const m = Math.floor(s/60), ss = s%60; return m + ':' + String(ss).padStart(2,'0'); }
+
+  function render(){
+    setPhaseVars();
+    const total = phase === 'work' ? WORK : BREAK;
+    const frac = remaining / total;
+    ring.style.strokeDashoffset = CIRC * (1 - frac);
+    el('time').textContent = fmt(remaining);
+    el('phase-pill').textContent = phase === 'work' ? 'NAUKA' : 'PRZERWA';
+
+    const warnNow = phase === 'break' && remaining <= WARN_AT;
+    el('panel').classList.toggle('warn', warnNow);
+
+    if (phase === 'work') el('sub').innerHTML = 'do przerwy · następny bonus <b>' + bonusFor(cycles + 1) + '</b>';
+    else if (warnNow) el('sub').innerHTML = '<b>przerwa zbliża się ku końcowi</b>';
+    else el('sub').textContent = 'odpocznij — wróć za chwilę';
+
+    el('cycles').innerHTML = 'Cykl <b>' + cycles + '</b> · bonus <b>' + bonusFor(cycles) + '</b>';
+    el('startBtn').textContent = running ? 'Pauza' : (remaining < (phase==='work'?WORK:BREAK) ? 'Wznów' : 'Start');
+  }
+
+  function banner(title, sub, bell){
+    el('banner-title').textContent = title;
+    el('banner-sub').textContent = sub;
+    el('banner-bell').textContent = bell || '🔔';
+    el('banner').classList.add('show');
+    clearTimeout(banner._t);
+    banner._t = setTimeout(()=> el('banner').classList.remove('show'), 6000);
+  }
+
+  function switchPhase(){
+    if (phase === 'work'){
+      phase = 'break'; remaining = BREAK; warned = false;
+      banner('45 minut minęło!', 'Czas na 10-minutową przerwę. Wstań, rozprostuj się.', '☕');
+    } else {
+      cycles += 1;
+      phase = 'work'; remaining = WORK;
+      banner('Przerwa skończona', 'Cykl ' + cycles + ' zaliczony · bonus ' + bonusFor(cycles) + '. Wracamy do nauki!', '✅');
+    }
+    render();
+  }
+
+  function loop(ts){
+    if (!running){ last = null; return; }
+    if (last == null) last = ts;
+    const dt = (ts - last) / 1000; last = ts;
+    tickAcc += dt * (demo ? 60 : 1);
+    while (tickAcc >= 1 && remaining > 0){ remaining -= 1; tickAcc -= 1; }
+
+    // sygnał wejścia w ostatnie 2 min przerwy
+    if (phase === 'break' && !warned && remaining <= WARN_AT && remaining > 0){
+      warned = true;
+      banner('Przerwa za 2 minuty się kończy', 'Dokończ kawę i przygotuj się do nauki.', '⏳');
+    }
+    if (remaining <= 0){ switchPhase(); }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  el('startBtn').onclick = () => { running = !running; if (running) requestAnimationFrame(loop); render(); };
+  el('skipBtn').onclick  = () => { remaining = 0; switchPhase(); };
+  el('resetBtn').onclick = () => { running = false; phase = 'work'; remaining = WORK; cycles = 0; warned = false; tickAcc = 0; el('banner').classList.remove('show'); render(); };
+  el('demo').onclick     = () => { demo = !demo; el('demo').classList.toggle('on', demo); };
+
+  render();
+})();
+</script>
+</body>
+</html>

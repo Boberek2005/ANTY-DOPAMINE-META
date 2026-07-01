@@ -1,0 +1,91 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid #fff;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.top-row {
+  flex: 0 0 auto;
+}
+
+.question {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.btn-row {
+  flex: 1 1 auto;
+}
+
+button {
+  flex: 1;
+  background: #000;
+  border: 1px solid currentColor;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: background 0.1s;
+  max-width: 110px;
+}
+
+.btn-yes {
+  color: #00ff66;
+}
+.btn-yes:hover {
+  background: #00ff66;
+  color: #000;
+}
+
+.btn-no {
+  color: #ff3333;
+}
+.btn-no:hover {
+  background: #ff3333;
+  color: #000;
+}
+
+.countdown {
+  font-size: 10px;
+  text-align: center;
+  color: #888;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+#countdown-num {
+  color: #fff;
+  font-weight: 700;
+}

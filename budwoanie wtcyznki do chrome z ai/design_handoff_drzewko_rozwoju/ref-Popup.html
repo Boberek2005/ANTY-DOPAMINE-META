@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asta — popup (redesign)</title>
+<style>
+  /* ---- preview backdrop (NIE część popupu) ---- */
+  html,body{margin:0;padding:0;}
+  .stage{min-height:100vh;background:#1b1b1d;display:flex;flex-direction:column;align-items:center;gap:14px;
+    padding:40px 16px 60px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  .stage .cap{color:#8a8a8a;font-size:12px;letter-spacing:.4px;}
+  .popup{width:320px;background:#0f0f0f;color:#f1f1f1;font-size:14px;border-radius:12px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden;}
+  .popup .pad{padding:16px;}
+  *{box-sizing:border-box;}
+
+  /* ===== HEADER ===== */
+  .header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .logo{font-size:36px;line-height:1;}
+  .title{font-size:16px;font-weight:700;color:#ff4d4d;line-height:1.2;}
+  .subtitle{font-size:12px;opacity:.7;margin-top:2px;}
+
+  /* ===== STATYSTYKI (radar + licznik) ===== */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;align-items:stretch;}
+  .stat-card{background:linear-gradient(135deg,#1a0000 0%,#2a0a0a 100%);border:1px solid #3a1a1a;border-radius:10px;
+    padding:10px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center;}
+  .stat-icon{font-size:18px;margin-bottom:2px;}
+  .stat-value{font-size:24px;font-weight:800;color:#ff4d4d;line-height:1;font-variant-numeric:tabular-nums;}
+  .stat-label{font-size:10px;opacity:.7;margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+  .stat-total{font-size:10px;opacity:.5;margin-top:4px;}
+
+  /* portal do Systemu (drzewko rozwoju) */
+  .portal{position:relative;display:block;text-decoration:none;color:inherit;cursor:pointer;
+    background:radial-gradient(120% 120% at 50% 0%,#0a1b2e 0%,#08111c 100%);
+    border:1px solid #1c3c5c;border-radius:10px;padding:8px 6px 7px;text-align:center;
+    transition:border-color .15s, box-shadow .15s, transform .12s;}
+  .portal:hover{border-color:#3fc6ff;box-shadow:0 0 0 1px #3fc6ff55, 0 0 18px #3fc6ff33;transform:translateY(-1px);}
+  .portal .lvl-badge{position:absolute;top:6px;right:7px;font-size:9px;font-weight:800;letter-spacing:.5px;
+    color:#9fe2ff;background:#0c2438;border:1px solid #1c4a6e;border-radius:5px;padding:1px 5px;}
+  .portal svg{display:block;margin:1px auto 0;filter:drop-shadow(0 0 5px #3fc6ff66);}
+  .portal .p-name{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#bfe6ff;margin-top:3px;}
+  .portal .p-go{font-size:10px;color:#3fc6ff;margin-top:1px;font-weight:600;}
+
+  .stats-reset{margin-bottom:4px;font-size:11px;padding:6px 12px;}
+
+  /* ===== STREAK + szybki tryb nauki (prawa kolumna, 2 prostokąty) ===== */
+  .right-col{display:flex;flex-direction:column;gap:8px;}
+  .streak-card{flex:1.2;background:radial-gradient(120% 120% at 50% 0%,#0a1b2e 0%,#08111c 100%);border:1px solid #1c3c5c;
+    border-radius:10px;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .streak-fire{font-size:18px;line-height:1;}
+  .streak-value{font-size:28px;font-weight:800;color:#3fc6ff;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #3fc6ff66;}
+  .streak-label{font-size:10px;opacity:.85;text-transform:uppercase;letter-spacing:.5px;color:#bfe6ff;line-height:1.05;}
+  .study-quick{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:10px;padding:8px 11px;
+    background:linear-gradient(135deg,#0a1a0a 0%,#0a2a14 100%);border:1px solid #2a5a2a;cursor:pointer;}
+  .sq-left{display:flex;align-items:center;gap:8px;}
+  .sq-icon{font-size:15px;}
+  .sq-label{font-size:12px;font-weight:600;color:#bfe6cf;text-transform:uppercase;letter-spacing:.4px;}
+  .study-quick.on{border-color:#46e6a0;box-shadow:0 0 0 1px #46e6a055, 0 0 14px #46e6a033;}
+
+  /* ===== MINI KALENDARZ ===== */
+  .calendar-card{margin-top:8px;background:#0c1119;border:1px solid #1c3c5c;border-radius:10px;padding:10px 12px 12px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .cal-title{font-size:12px;font-weight:700;color:#bfe6ff;letter-spacing:.4px;}
+  .cal-legend{font-size:9px;opacity:.6;display:flex;align-items:center;gap:5px;}
+  .cal-legend i{width:9px;height:9px;border-radius:3px;background:#3fc6ff;box-shadow:0 0 6px #3fc6ff88;display:inline-block;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+  .cal-dow span{font-size:9px;text-align:center;opacity:.45;padding-bottom:2px;font-weight:600;}
+  .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:10px;border-radius:5px;
+    color:#6a7787;background:#121821;font-variant-numeric:tabular-nums;}
+  .cal-day.empty{background:transparent;}
+  .cal-day.done{background:#3fc6ff;color:#04121d;font-weight:700;box-shadow:0 0 8px #3fc6ff55;}
+  .cal-day.today{outline:1.5px solid #ff4d4d;outline-offset:-1.5px;color:#fff;}
+  .cal-day.today.done{outline-color:#fff;color:#04121d;}
+  .cal-day.future{opacity:.32;}
+
+  /* ===== SYSTEM NAGRÓD ===== */
+  .reward-section{margin-top:12px;}
+  .reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .reward-card{background:radial-gradient(120% 120% at 50% 0%,#231a05 0%,#181203 100%);border:1px solid #5c4a1c;
+    border-radius:10px;padding:9px 11px;}
+  .rc-k{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#e8c373;opacity:.9;}
+  .rc-v{font-size:20px;font-weight:800;color:#ffc24d;line-height:1.1;margin-top:2px;text-shadow:0 0 10px #ffc24d44;font-variant-numeric:tabular-nums;}
+  .rc-s{font-size:10px;opacity:.6;margin-top:2px;line-height:1.3;}
+  .reward-total{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:9px 12px;border-radius:8px;
+    background:linear-gradient(90deg,#ffc24d1a,#ffc24d08);border:1px solid #5c4a1c;}
+  .rt-k{font-size:11px;color:#e8c373;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+  .rt-v{font-size:18px;font-weight:800;color:#ffc24d;font-variant-numeric:tabular-nums;text-shadow:0 0 10px #ffc24d44;}
+  .reward-note{font-size:9.5px;opacity:.45;margin-top:6px;line-height:1.35;text-align:center;}
+
+  /* ===== GLOWNY PRZELACZNIK ===== */
+  .main-toggle{display:flex;align-items:center;gap:14px;background:#1a1a1a;padding:12px;border-radius:10px;}
+  .toggle-title{font-weight:600;}
+  .toggle-hint{font-size:12px;opacity:.65;margin-top:2px;}
+
+  .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;cursor:pointer;inset:0;background-color:#555;border-radius:24px;transition:background .2s;}
+  .slider::before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:#fff;border-radius:50%;transition:transform .2s;}
+  input:checked + .slider{background-color:#ff4d4d;}
+  input:checked + .slider::before{transform:translateX(20px);}
+  .switch.small{width:36px;height:20px;flex-shrink:0;}
+  .switch.small .slider::before{height:14px;width:14px;bottom:3px;left:3px;}
+  .switch.small input:checked + .slider::before{transform:translateX(16px);}
+
+  /* ===== DODATKOWE FILTRY YT ===== */
+  .extras-section{margin-top:12px;margin-bottom:4px;}
+  .extras-title{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.5;margin-bottom:8px;padding-left:2px;}
+  .extras-row{display:flex;align-items:center;gap:12px;background:#1a1a1a;padding:10px 12px;border-radius:8px;margin-bottom:6px;}
+  .extras-label{flex:1;min-width:0;}
+  .extras-name{font-size:13px;font-weight:600;}
+  .extras-desc{font-size:11px;opacity:.55;margin-top:2px;line-height:1.35;}
+
+  /* ===== TRYB UCZENIA SIE ===== */
+  .study-section{margin-top:12px;margin-bottom:4px;}
+  .study-row{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1a1a1a 0%,#0a0a1a 100%);
+    border:1px solid #2a2a3a;padding:10px 12px;border-radius:8px;margin-bottom:8px;}
+
+  /* ===== DZIELNIK ===== */
+  .divider{height:1px;background:#2a2a2a;margin:16px 0;}
+
+  /* ===== SEKCJA TIMERA ===== */
+  .section-title{font-size:13px;font-weight:600;margin-bottom:4px;}
+  .section-desc{font-size:12px;opacity:.6;margin-bottom:14px;line-height:1.4;}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  input[type="range"]{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:#2a2a2a;border-radius:2px;outline:none;}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;background:#ff4d4d;border-radius:50%;cursor:pointer;}
+  input[type="range"]::-moz-range-thumb{width:16px;height:16px;background:#ff4d4d;border-radius:50%;cursor:pointer;border:none;}
+  .time-display{font-size:13px;font-weight:600;min-width:70px;text-align:right;color:#ff4d4d;}
+
+  /* ===== PRZYCISKI ===== */
+  .big-button{width:100%;background:#ff4d4d;color:#fff;border:none;padding:10px 14px;font-size:13px;font-weight:600;
+    border-radius:8px;cursor:pointer;transition:background .15s;font-family:inherit;margin-bottom:8px;}
+  .big-button:hover{background:#ff6666;}
+  .link-button{width:100%;background:transparent;color:#f1f1f1;border:1px solid #2a2a2a;padding:8px 14px;font-size:12px;
+    border-radius:8px;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s;}
+  .link-button:hover{background:#1a1a1a;border-color:#444;}
+
+  /* ===== STOPKA ===== */
+  .footer{margin-top:14px;font-size:11px;opacity:.5;line-height:1.4;text-align:center;}
+
+  /* znacznik tego, co przeniesione (tylko podgląd) */
+  .moved-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.5px;color:#3fc6ff;
+    background:#0c2438;border:1px solid #1c4a6e;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle;}
+  .stage.clean .moved-tag{display:none;}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="cap">Podgląd popupu wtyczki · 320px · klik w radar otwiera Drzewko rozwoju</div>
+
+  <div class="popup">
+    <div class="pad">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="logo">⚔️</div>
+        <div class="title-block">
+          <div class="title">Asta blokuje Shortsy</div>
+          <div class="subtitle" id="status-line">Wlaczona — Shortsy ukryte</div>
+        </div>
+      </div>
+
+      <!-- STATYSTYKI: radar (portal) + odparte dzis -->
+      <div class="stats-grid">
+        <a class="portal" href="System — drzewko rozwoju (hi-fi).html" id="tree-portal">
+          <span class="lvl-badge">LVL 30</span>
+          <svg width="100" height="92" viewBox="0 0 104 96" aria-hidden="true">
+            <!-- siatka -->
+            <polygon points="52,14 83,32 83,68 52,86 21,68 21,32" fill="none" stroke="#1c3c5c" stroke-width="1"/>
+            <polygon points="52,32 67.5,41 67.5,59 52,68 36.5,59 36.5,41" fill="none" stroke="#163049" stroke-width="1"/>
+            <g stroke="#163049" stroke-width="1">
+              <line x1="52" y1="50" x2="52" y2="14"/><line x1="52" y1="50" x2="83" y2="32"/>
+              <line x1="52" y1="50" x2="83" y2="68"/><line x1="52" y1="50" x2="52" y2="86"/>
+              <line x1="52" y1="50" x2="21" y2="68"/><line x1="52" y1="50" x2="21" y2="32"/>
+            </g>
+            <!-- dane -->
+            <polygon points="52,18.5 75,36.5 75,63.5 52,72.5 33,61 33,39"
+              fill="#3fc6ff33" stroke="#3fc6ff" stroke-width="2" stroke-linejoin="round"/>
+            <g fill="#0a1b2e" stroke="#3fc6ff" stroke-width="1.5">
+              <circle cx="52" cy="18.5" r="2.4"/><circle cx="75" cy="36.5" r="2.4"/><circle cx="75" cy="63.5" r="2.4"/>
+              <circle cx="52" cy="72.5" r="2.4"/><circle cx="33" cy="61" r="2.4"/><circle cx="33" cy="39" r="2.4"/>
+            </g>
+          </svg>
+          <div class="p-name">Drzewko rozwoju</div>
+          <div class="p-go">Otwórz System →</div>
+        </a>
+
+        <div class="right-col">
+          <div class="streak-card">
+            <span class="streak-fire">🔥</span>
+            <span class="streak-value" id="streak-value">12</span>
+            <span class="streak-label">dni<br>z rzędu</span>
+          </div>
+          <div class="study-quick" id="study-quick">
+            <span class="sq-left"><span class="sq-icon">🎓</span><span class="sq-label">Tryb nauki</span></span>
+            <label class="switch small"><input type="checkbox" id="study-quick-toggle"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="calendar-card">
+        <div class="cal-head">
+          <span class="cal-title" id="cal-title">Ten miesiąc</span>
+          <span class="cal-legend"><i></i> 2h+ nauki</span>
+        </div>
+        <div class="cal-grid cal-dow">
+          <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
+        </div>
+        <div class="cal-grid" id="cal-days"></div>
+      </div>
+
+      <div class="reward-section">
+        <div class="extras-title">System nagród</div>
+        <div class="reward-grid">
+          <div class="reward-card">
+            <div class="rc-k">Zarobione</div>
+            <div class="rc-v" id="rw-base">— zł</div>
+            <div class="rc-s" id="rw-base-sub">0 h × 28 zł/h</div>
+          </div>
+          <div class="reward-card">
+            <div class="rc-k">Bonus za rytm</div>
+            <div class="rc-v" id="rw-bonus">— zł</div>
+            <div class="rc-s">rytm 45/10 · do +30%</div>
+          </div>
+        </div>
+        <div class="reward-total">
+          <span class="rt-k">Razem do wypłaty</span>
+          <span class="rt-v" id="rw-total">— zł</span>
+        </div>
+        <div class="reward-note">1. cykl 45/10 = +20%, każdy kolejny +30% (maks). 3 h nauki ciągiem bez przerw = bez bonusu. Czytane z logów (±10 min).</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- PRZENIESIONE TU: Wylacz tymczasowo (bylo na dole) -->
+      <div class="timer-section" id="timer-section">
+        <div class="section-title">Wylacz tymczasowo <span class="moved-tag">przeniesione w górę</span></div>
+        <div class="section-desc">Wtyczka automatycznie wlaczy sie z powrotem po wybranym czasie.</div>
+
+        <div class="slider-row">
+          <input type="range" id="time-slider" min="5" max="240" step="5" value="60">
+          <div class="time-display" id="time-display">1 h 0 min</div>
+        </div>
+
+        <button class="big-button" id="disable-timed-btn">Wylacz na <span id="disable-time-label">1 h 0 min</span></button>
+      </div>
+
+      <!-- DODATKOWE FILTRY YT -->
+      <div class="extras-section">
+        <div class="extras-title">Dodatkowe filtry YouTube</div>
+        <div class="extras-row">
+          <label class="switch small"><input type="checkbox"><span class="slider"></span></label>
+          <div class="extras-label">
+            <div class="extras-name">📺 Szare miniaturki</div>
+            <div class="extras-desc">Polecane filmy w odcieniach szarosci. Kolor wraca po najechaniu.</div>
+          </div>
+        </div>
+        <div class="extras-row">
+          <label class="switch small"><input type="checkbox"><span class="slider"></span></label>
+          <div class="extras-label">
+            <div class="extras-name">⏩ Blokuj skip strzalkami</div>
+            <div class="extras-desc">←/→ i J/L nie skipuja filmu. Spacja, klikanie suwakiem dziala.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRYB UCZENIA SIE -->
+      <div class="study-section">
+        <div class="extras-title">Tryb uczenia sie</div>
+        <div class="study-row">
+          <label class="switch small"><input type="checkbox"><span class="slider"></span></label>
+          <div class="extras-label">
+            <div class="extras-name">🎓 Wlacz tryb nauki</div>
+            <div class="extras-desc">IG i Messenger (po FB redirect) dostana 15-sek gate "Ej pipo, miales sie uczyc". YT nietkniety.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Tip: ikonka wtyczki jest w prawym gornym rogu Chrome — przypnij ja, klikajac w "puzzle" obok paska adresu.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function(){
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+    const months = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+    const titleEl = document.getElementById('cal-title');
+    if (titleEl) titleEl.textContent = months[m] + " " + y;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    let first = (new Date(y, m, 1).getDay() + 6) % 7; // poniedziałek = 0
+    const missed = new Set([3, 9, 14, 22]); // przykład: dni poniżej 2h nauki
+    let html = "";
+    for (let i = 0; i < first; i++) html += '<div class="cal-day empty"></div>';
+    let streak = 0, run = 0, doneCount = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      let cls = "cal-day";
+      if (d > today) { cls += " future"; }
+      else {
+        const ok = !missed.has(d);
+        if (ok) { cls += " done"; run++; doneCount++; } else { run = 0; }
+        if (d === today) streak = run;
+      }
+      if (d === today) cls += " today";
+      html += '<div class="' + cls + '">' + d + '</div>';
+    }
+    const grid = document.getElementById('cal-days');
+    if (grid) grid.innerHTML = html;
+    const sv = document.getElementById('streak-value');
+    if (sv && streak > 0) sv.textContent = streak;
+
+    // System nagród — liczone z dni nauki (tu: przykładowo z kalendarza)
+    const RATE = 28;                                  // zł za godzinę nauki
+    const totalHours = Math.round(doneCount * 2.3 * 10) / 10;
+    const base = Math.round(totalHours * RATE);
+    const rhythmHours = totalHours * 0.62;            // część zrobiona w rytmie 45/10
+    const bonus = Math.round(rhythmHours * RATE * 0.29); // 1. cykl +20%, kolejne +30% (efektywnie ~+29%)
+    const fmt = (n) => n.toLocaleString('pl-PL') + ' zł';
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('rw-base', fmt(base));
+    setTxt('rw-base-sub', totalHours.toLocaleString('pl-PL') + ' h × ' + RATE + ' zł/h');
+    setTxt('rw-bonus', '+' + fmt(bonus));
+    setTxt('rw-total', fmt(base + bonus));
+
+    // szybki przełącznik trybu nauki (klik w cały prostokąt)
+    const sq = document.getElementById('study-quick');
+    const sqt = document.getElementById('study-quick-toggle');
+    if (sq && sqt) {
+      const sync = () => sq.classList.toggle('on', sqt.checked);
+      sq.addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') sqt.checked = !sqt.checked; sync(); });
+      sync();
+    }
+  })();
+</script>
+</body>
+</html>

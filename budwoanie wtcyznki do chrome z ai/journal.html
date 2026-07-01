@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Dziennik nauki — Asta blokuje Shortsy</title>
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="logo">⚔️ Asta blokuje Shortsy</div>
+        <h1>Dziennik uczenia się</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" id="copy-btn">📋 Skopiuj jako tekst</button>
+        <button class="btn-secondary" id="download-btn">⬇️ Pobierz TXT</button>
+      </div>
+    </header>
+
+    <section class="current-session" id="current-session">
+      <div class="section-title">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="session-status-text">Sprawdzam stan...</span>
+      </div>
+      <div class="current-meta" id="current-meta"></div>
+      <div class="log-list" id="current-log"></div>
+    </section>
+
+    <section class="history-section">
+      <div class="section-title">Historia — ostatnie 3 sesje</div>
+      <div id="history-list"></div>
+    </section>
+
+    <footer class="footer">
+      Pliki TXT są zapisywane przy zakończeniu sesji do <code>Pobrane/asta-uczenie/</code>.
+      Strona jest tylko podglądem — nic nie zapisuje samodzielnie.
+    </footer>
+  </div>
+
+  <script src="journal.js"></script>
+</body>
+</html>

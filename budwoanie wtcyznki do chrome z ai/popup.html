@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Asta blokuje Shortsy</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <div class="logo">⚔️</div>
+    <div class="title-block">
+      <div class="title">Asta blokuje Shortsy</div>
+      <div class="subtitle" id="status-line">Sprawdzam stan...</div>
+    </div>
+  </div>
+
+  <!-- ===== MINI-RADAR PORTAL → system.html ===== -->
+  <button class="radar-portal" id="radar-portal" title="Otwórz okno statusu">
+    <div class="radar-portal-svg" id="radar-portal-svg"></div>
+    <div class="radar-portal-info">
+      <div class="radar-portal-lvl">LVL <b id="portal-lvl">0</b></div>
+      <div class="radar-portal-cta">Otwórz okno statusu →</div>
+    </div>
+  </button>
+
+  <!-- ===== STREAK + TRYB NAUKI (2 kafelki obok siebie) ===== -->
+  <div class="row-2">
+    <div class="tile streak-tile">
+      <div class="tile-k">🔥 Streak</div>
+      <div class="tile-v"><span id="streak-num">0</span><small> dni</small></div>
+      <div class="mini-cal" id="mini-cal"></div>
+    </div>
+    <div class="tile pomo-tile" id="pomo-tile">
+      <div class="tile-k">🍅 Pomodoro <span id="pomo-cycles-badge">0 cykli</span></div>
+      <div class="pomo-phase" id="pomo-phase">SKUPIENIE</div>
+      <div class="pomo-time" id="pomo-time">45:00</div>
+      <div class="pomo-btn-row">
+        <button class="pomo-btn pomo-start" id="pomo-start-btn" title="Start sesji">▶</button>
+        <button class="pomo-btn pomo-pause" id="pomo-pause-btn" title="Pauza" disabled>⏸</button>
+        <button class="pomo-btn pomo-break" id="pomo-break-btn" title="Wymuś przerwę">🛟</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BLOKUJ FEEDY (niezależnie od trybu nauki) ===== -->
+  <div class="extras-row feed-block-row">
+    <label class="switch small">
+      <input type="checkbox" id="feed-block-toggle">
+      <span class="slider"></span>
+    </label>
+    <div class="extras-label">
+      <div class="extras-name">🛡️ Blokuj feedy (FB/IG)</div>
+      <div class="extras-desc">IG hard block + FB redirect na Messengera. Bez Pomodoro, bez timera — sama blokada.</div>
+    </div>
+  </div>
+
+  <!-- ===== SYSTEM NAGRÓD (3 kafelki) ===== -->
+  <div class="row-3">
+    <div class="cash-tile">
+      <div class="cash-k">Zarobione</div>
+      <div class="cash-v"><span id="cash-base">0</span> zł</div>
+    </div>
+    <div class="cash-tile bonus">
+      <div class="cash-k">Bonus za rytm</div>
+      <div class="cash-v"><span id="cash-bonus">0</span> zł</div>
+    </div>
+    <div class="cash-tile total">
+      <div class="cash-k">Razem</div>
+      <div class="cash-v"><span id="cash-total">0</span> zł</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== DODATKOWE FILTRY YT (zostają) ===== -->
+  <div class="extras-section">
+    <div class="extras-title">Dodatkowe filtry YouTube</div>
+    <div class="extras-row">
+      <label class="switch small">
+        <input type="checkbox" id="grayscale-toggle">
+        <span class="slider"></span>
+      </label>
+      <div class="extras-label">
+        <div class="extras-name">📺 Czarne miniaturki</div>
+        <div class="extras-desc">Polecane w pełnej czerni. Kolor wraca po najechaniu.</div>
+      </div>
+    </div>
+    <div class="extras-row">
+      <label class="switch small">
+        <input type="checkbox" id="blockskip-toggle">
+        <span class="slider"></span>
+      </label>
+      <div class="extras-label">
+        <div class="extras-name">⏩ Blokuj skip strzałkami</div>
+        <div class="extras-desc">←/→ i J/L nie skipują filmu na /watch.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== WYŁĄCZ TYMCZASOWO (zostaje, bez "wyłącz na sztywno") ===== -->
+  <div class="timer-section" id="timer-section">
+    <div class="section-title">Wyłącz tymczasowo</div>
+    <div class="section-desc">Wtyczka automatycznie włączy się z powrotem po wybranym czasie.</div>
+    <div class="slider-row">
+      <input type="range" id="time-slider" min="5" max="240" step="5" value="60">
+      <div class="time-display" id="time-display">1 h 0 min</div>
+    </div>
+    <button class="big-button" id="disable-timed-btn">Wyłącz na <span id="disable-time-label">1 h 0 min</span></button>
+  </div>
+
+  <div class="active-timer" id="active-timer" style="display:none;">
+    <div class="active-title">Wtyczka wyłączona</div>
+    <div class="active-time" id="remaining-time">--:--</div>
+    <div class="active-hint">Włączy się automatycznie. Możesz też włączyć ręcznie poniżej.</div>
+    <button class="big-button" id="enable-now-btn">Włącz z powrotem</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== DZIENNIK NAUKI (kompaktowo) ===== -->
+  <div class="study-journal-row">
+    <button class="link-button study-journal-btn" id="study-journal-btn">📊 Otwórz dziennik nauki</button>
+  </div>
+
+  <div class="export-reminder" id="export-reminder" style="display:none;">
+    <span id="export-reminder-text"></span>
+    <button class="link-button export-reminder-btn" id="export-reminder-btn">📊 Dziennik</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== KONFIGURACJA SESJI ===== -->
+  <div class="tabs-config">
+    <div class="tabs-config-title">📑 3 karty do otwarcia (przy "Tak, lecimy")</div>
+    <input type="url" class="tab-url-input" id="tab-url-1" placeholder="https://... (np. dokumenty Google)" />
+    <input type="url" class="tab-url-input" id="tab-url-2" placeholder="https://... (np. notatki)" />
+    <input type="url" class="tab-url-input" id="tab-url-3" placeholder="https://... (np. materiały)" />
+    <button class="link-button test-prompt-btn" id="test-prompt-btn">🧪 Pokaż prompt testowo</button>
+  </div>
+
+  <div class="tabs-config">
+    <div class="tabs-config-title">💬 Chat Messengera w trybie nauki</div>
+    <input type="url" class="tab-url-input" id="study-messenger-url" placeholder="https://www.facebook.com/messages/t/..." />
+    <div class="tab-url-hint">Wpisz URL konkretnego chatu (np. z materiałami). Puste = ogólny Messenger.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ===== STATUS TRYBU NAUKI + WYŁĄCZNIK ===== -->
+  <div class="study-status-box" id="study-status-box">
+    <div class="study-status-line">
+      <span class="study-status-dot" id="study-status-dot"></span>
+      <span id="study-status-text">Tryb nauki wyłączony</span>
+    </div>
+    <button class="big-button study-disable-btn" id="study-disable-btn" style="display:none;">
+      ⏹ Zakończ tryb nauki (odblokuj FB/IG)
+    </button>
+    <div class="study-status-hint" id="study-status-hint">IG/FB odblokowane. Tryb włącza się sam przy starcie Pomodoro.</div>
+  </div>
+
+  <div class="footer">
+    Tip: przypnij wtyczkę, klikając „puzzle" obok paska adresu.
+  </div>
+
+  <script src="progress.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

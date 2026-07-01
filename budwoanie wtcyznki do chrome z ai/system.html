@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>System — Asta Blokuje Shortsy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="system.css">
+</head>
+<body>
+  <main class="wrap">
+
+    <!-- ===== POMODORO (na górze) ===== -->
+    <section class="pomo panel lit clip">
+      <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+      <div class="pomo-top">
+        <span>◈ POMODORO · 45/10</span>
+        <div class="pomo-top-right">
+          <span id="pomo-study-badge" class="pomo-study-badge" style="display:none;">● NAUKA</span>
+          <span id="pomo-cycles">CYKLE: 0</span>
+        </div>
+      </div>
+      <div class="pomo-body">
+        <div class="picker-block">
+          <div class="picker-label">Przedmioty w tej sesji</div>
+          <div class="picker-chips" id="picker-chips"></div>
+          <form class="picker-add" id="picker-add-form">
+            <input type="text" id="picker-add-input" placeholder="+ Dodaj nowy przedmiot (np. Matematyka)" maxlength="40">
+            <button type="submit">Dodaj</button>
+          </form>
+        </div>
+        <div class="timer-block">
+          <div class="timer-phase" id="timer-phase">SKUPIENIE</div>
+          <div class="timer-time" id="timer-time">45:00</div>
+          <div class="timer-bar"><i id="timer-bar-fill"></i></div>
+          <div class="timer-actions">
+            <button id="timer-start" class="btn-primary">▶ Start</button>
+            <button id="timer-continue" class="btn-continue" style="display:none;">⏭ Lecę dalej bez przerwy</button>
+            <button id="timer-pause" class="btn-secondary" disabled>⏸ Pauza</button>
+            <button id="timer-reset" class="btn-tertiary">⟲ Reset</button>
+          </div>
+          <div class="timer-emergency">
+            <button id="timer-force-break" class="btn-emergency" title="Awaryjne przejście do trybu przerwy 10 min (jeśli coś się rozjechało z licznikiem)">🛟 Wymuś przerwę</button>
+            <button id="timer-end-study" class="btn-end-study" title="Kończy tryb nauki na dziś — zapisuje sesję i odblokowuje FB/IG">⏹ Koniec nauki na dziś</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HEADER ===== -->
+    <div class="sys-tag">SYSTEM <span class="blink">●</span> ONLINE</div>
+    <div class="hero">
+      <div class="ident panel lit clip">
+        <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+        <div class="role">Gracz · <b>Klasa: Student</b></div>
+        <h1>Okno statusu</h1>
+        <div class="role" style="font-size:15px;margin-top:4px;">Twoje przedmioty rosną z czasem skupionej nauki</div>
+      </div>
+      <div class="lvlbox panel lit clip">
+        <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+        <div class="k">POZIOM</div>
+        <div class="big" id="player-level">0</div>
+        <div class="hr" id="player-rank">RANGA · E</div>
+      </div>
+    </div>
+
+    <!-- ===== KARTA POSTACI: radar + staty ===== -->
+    <div class="seclead">
+      <h2>Karta postaci</h2><span class="ln"></span><span class="cnt">TOP 6 OSI</span>
+    </div>
+    <div class="char-row">
+      <div class="panel lit clip radar-panel">
+        <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+        <div class="radar-wrap" id="radar-wrap">
+          <div class="radar-empty">Brak danych. Zacznij sesję żeby uruchomić radar.</div>
+        </div>
+      </div>
+      <div class="char-stats">
+        <!-- LIVE: czas trwania dzisiejszej sesji (jeśli aktywna), tyka co sek -->
+        <div class="stat panel lit clip live-tile" id="live-tile">
+          <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+          <div class="k">Dzisiejsza sesja</div>
+          <div class="v live-time" id="live-time">00:00:00</div>
+          <div class="sub" id="live-sub">Brak aktywnej sesji</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STATYSTYKI CZASU (wykres 30 dni + wykres tygodnia) ===== -->
+    <div class="seclead">
+      <h2>Statystyki czasu</h2><span class="ln"></span><span class="cnt">TREND I RYTM</span>
+    </div>
+    <div class="charts-row">
+      <div class="panel lit clip chart-panel">
+        <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+        <div class="chart-top">
+          <span>◈ OSTATNIE 30 DNI · MIN/DZIEŃ</span>
+          <span class="chart-legend"><span class="legend-bar"></span>min · <span class="legend-line"></span>7d średnia</span>
+        </div>
+        <div class="chart-body" id="chart-30days">
+          <div class="chart-empty">Brak danych — pierwsze sesje zaczną budować wykres.</div>
+        </div>
+        <div class="chart-foot" id="chart-30days-foot"></div>
+      </div>
+      <div class="panel lit clip chart-panel">
+        <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+        <div class="chart-top">
+          <span>◈ TEN TYDZIEŃ · PON–NDZ</span>
+          <span class="chart-legend" id="week-total"></span>
+        </div>
+        <div class="chart-body" id="chart-week">
+          <div class="chart-empty">Brak danych — dane od poniedziałku.</div>
+        </div>
+        <div class="chart-foot" id="chart-week-foot"></div>
+      </div>
+    </div>
+
+    <!-- ===== QUESTBOARD ===== -->
+    <div class="seclead">
+      <h2>Dzienne zadania</h2><span class="ln"></span>
+      <span class="cnt"><span id="quests-done">0</span>/<span id="quests-total">0</span> ZALICZONE</span>
+    </div>
+    <div class="panel lit clip quest-panel">
+      <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+      <div class="quest-top">
+        <span>◈ OKNO ZADAŃ</span>
+        <span class="warn">⚠ NAGRODA ZA UKOŃCZENIE</span>
+      </div>
+      <div class="quest-body">
+        <div class="active-bar" id="quest-active">
+          <span class="ab-k">—</span>
+          <span class="ab-name">Brak zadań na dziś</span>
+        </div>
+        <div class="quest-prog">
+          <span class="pcount" id="quest-pcount">0/0</span>
+          <div class="pbar"><i id="quest-pbar-fill"></i></div>
+          <span class="pcash" id="quest-pcash">0 zł</span>
+        </div>
+        <div class="quest-list" id="quest-list"></div>
+        <form class="quest-add" id="quest-add-form">
+          <input type="text" id="quest-input" placeholder="Nowy quest na dziś (np. „Rozdział 5 + 10 zadań")" maxlength="120">
+          <input type="number" id="quest-reward" min="0" value="1" title="Nagroda w zł">
+          <button type="submit">+ Dodaj</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== LISTA PRZEDMIOTÓW ===== -->
+    <div class="seclead">
+      <h2>Przedmioty</h2><span class="ln"></span>
+      <span class="cnt"><span id="subjects-count">0</span> AKTYWNYCH</span>
+    </div>
+    <div class="toolbar">
+      <div class="seg">
+        <button data-sort="lvl" class="on">Poziom</button>
+        <button data-sort="hours">Godziny</button>
+        <button data-sort="rust">Zaniedbane</button>
+      </div>
+    </div>
+    <div class="grid" id="subjects-grid">
+      <div class="empty-state">Brak danych. Po pierwszej sesji z wybranym przedmiotem pojawi się tu karta.</div>
+    </div>
+
+    <div class="footnote">75 MIN SKUPIENIA = LVL 1 · KAŻDY KOLEJNY POZIOM DŁUŻSZY · ZANIEDBANIE = DECAY (LEVEL TO PODŁOGA)</div>
+
+  </main>
+
+  <script src="progress.js"></script>
+  <script src="system.js"></script>
+</body>
+</html>

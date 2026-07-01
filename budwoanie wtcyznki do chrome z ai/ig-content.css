@@ -1,0 +1,178 @@
+/*
+  ig-content.css
+
+  Wieksza czesc ukrywania robi ig-content.js przez MutationObserver
+  (bo IG nie ma stabilnych selektorow CSS). Tutaj tylko podstawy
+  + styl twardego bloku na Reels/Explore.
+*/
+
+html.asta-active [data-asta-hidden="1"] {
+  display: none !important;
+}
+
+/* ===== TRYB UCZENIA SIE: GATE FULLSCREEN ===== */
+/* Gradient pasujacy do klimatu obrazkow Asty/anime — ciemny granat
+   z domieszka fioletu i odrobina indygo. Zero rozjasnien zeby grafiki sie
+   wyrozniaaly. */
+#asta-study-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background:
+    radial-gradient(ellipse at top left, rgba(80, 30, 120, 0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at bottom right, rgba(30, 50, 120, 0.3) 0%, transparent 55%),
+    linear-gradient(135deg, #0a0518 0%, #14081f 35%, #0a0a22 70%, #1a0a2a 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 3vh 3vw;
+  animation: asta-sg-fadein 0.4s ease-out;
+}
+
+@keyframes asta-sg-fadein {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#asta-study-gate.asta-sg-fading {
+  opacity: 0;
+  transition: opacity 0.4s ease-in;
+}
+
+/* Stage = kontener na dwa obrazki obok siebie */
+#asta-study-gate .asta-sg-stage {
+  display: flex;
+  gap: 3vw;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  max-width: 1600px;
+}
+
+/* Wrapper kazdego obrazka — pozwala absolutnie pozycjonowac napis NA obrazku */
+#asta-study-gate .asta-sg-img-wrap {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 50%;
+}
+
+#asta-study-gate .asta-sg-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 16px;
+  box-shadow:
+    0 0 60px rgba(255, 77, 140, 0.25),
+    0 0 120px rgba(120, 50, 200, 0.2);
+  object-fit: contain;
+  display: block;
+}
+
+/* Tytul OSADZONY na pierwszym obrazku, w miejscu czerwonego kolka */
+#asta-study-gate .asta-sg-title-on-img {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 28px;
+  background: rgba(10, 0, 25, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 77, 140, 0.4);
+  border-radius: 14px;
+  font-size: clamp(16px, 2.4vw, 28px);
+  font-weight: 800;
+  background-clip: padding-box;
+  color: #fff;
+  text-shadow: 0 0 20px rgba(255, 77, 140, 0.7);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+
+/* ===== TWARDY BLOK NA REELS / EXPLORE ===== */
+#asta-ig-hardblock {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: linear-gradient(135deg, #1a0033 0%, #330033 50%, #4d0033 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 24px;
+  text-align: center;
+  animation: asta-ig-hb-fadein 0.2s ease-out;
+}
+
+@keyframes asta-ig-hb-fadein {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#asta-ig-hardblock .asta-ig-hb-title {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  background: linear-gradient(45deg, #ff4d8c, #b34dff, #4d8cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
+}
+
+#asta-ig-hardblock .asta-ig-hb-subtitle {
+  font-size: 17px;
+  max-width: 560px;
+  line-height: 1.5;
+  margin-bottom: 30px;
+  opacity: 0.95;
+}
+
+#asta-ig-hardblock .asta-ig-hb-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#asta-ig-hardblock button {
+  background: linear-gradient(45deg, #ff4d8c, #b34dff);
+  color: #fff;
+  border: none;
+  padding: 13px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+  font-family: inherit;
+}
+
+#asta-ig-hardblock button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+#asta-ig-hardblock button.asta-ig-hb-secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  filter: none;
+}
+
+#asta-ig-hardblock button.asta-ig-hb-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  filter: none;
+}

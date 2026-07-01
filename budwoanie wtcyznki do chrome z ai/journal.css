@@ -1,0 +1,252 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0a0a0a;
+  color: #f1f1f1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  padding: 32px 20px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.logo {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ff4d4d;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-secondary {
+  background: #1a1a1a;
+  color: #f1f1f1;
+  border: 1px solid #2a2a2a;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-secondary:hover {
+  background: #2a2a2a;
+  border-color: #444;
+}
+
+.btn-danger {
+  background: #1a0000;
+  color: #ff7777;
+  border: 1px solid #4a1a1a;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn-danger:hover {
+  background: #4a0000;
+  border-color: #ff4d4d;
+  color: #ff4d4d;
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.7;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #444;
+}
+.status-dot.active {
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+.current-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #0a1a0a 0%, #0a2a14 100%);
+  border: 1px solid #1a3a1a;
+  padding: 14px 18px;
+  border-radius: 10px;
+}
+.current-meta .meta-item {
+  display: flex;
+  flex-direction: column;
+}
+.current-meta .meta-label {
+  font-size: 11px;
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.current-meta .meta-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.log-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: #141414;
+  border-left: 3px solid #ff4d4d;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+}
+.log-entry .log-time {
+  font-weight: 700;
+  color: #ff4d4d;
+  min-width: 80px;
+}
+.log-entry .log-site {
+  flex: 1;
+  font-weight: 600;
+}
+.log-entry .log-offset {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.log-empty {
+  padding: 24px;
+  text-align: center;
+  background: #141414;
+  border-radius: 8px;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.history-card {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+
+.history-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.history-card-when {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ff4d4d;
+}
+
+.history-card-stats {
+  font-size: 12px;
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-mini {
+  background: #1a1a1a;
+  color: #f1f1f1;
+  border: 1px solid #2a2a2a;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-mini:hover {
+  background: #2a2a2a;
+  border-color: #ff4d4d;
+  color: #ff4d4d;
+}
+
+.export-current-btn {
+  margin-top: 4px;
+  align-self: flex-start;
+}
+
+.footer {
+  margin-top: 48px;
+  font-size: 12px;
+  opacity: 0.5;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.footer code {
+  background: #1a1a1a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}

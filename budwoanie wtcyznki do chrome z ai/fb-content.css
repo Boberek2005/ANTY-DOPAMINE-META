@@ -1,0 +1,166 @@
+/*
+  fb-content.css
+
+  Bazowe ukrywanie (gdyby user wszedl recznie przez przycisk ewakuacyjny)
+  + styl malego przycisku "Wejdz na Facebook" pokazujacego sie na 10 sek
+  po automatycznym redirekcie na Messengera.
+*/
+
+/* ===== ROLKI / REELS W NAWIGACJI ===== */
+html.asta-active a[aria-label="Rolki"],
+html.asta-active a[aria-label="Reels"],
+html.asta-active div[aria-label="Rolki"],
+html.asta-active div[aria-label="Reels"],
+html.asta-active [role="tab"][aria-label="Rolki"],
+html.asta-active [role="tab"][aria-label="Reels"] {
+  display: none !important;
+}
+
+html.asta-active a[href^="/reel/"],
+html.asta-active a[href*="/reels/"],
+html.asta-active [aria-label*="Rolki"][role="link"],
+html.asta-active [aria-label*="Reels"][role="link"] {
+  display: none !important;
+}
+
+/* ===== STORIES / RELACJE ===== */
+html.asta-active div[aria-label="Relacje"],
+html.asta-active div[aria-label="Stories"],
+html.asta-active [data-pagelet="Stories"] {
+  display: none !important;
+}
+
+/* ===== WATCH / FILMY ===== */
+html.asta-active a[aria-label="Watch"],
+html.asta-active a[aria-label="Filmy"][role="link"] {
+  display: none !important;
+}
+
+/* ===== PRZYCISK EWAKUACYJNY W ROGU ===== */
+#asta-fb-escape {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2147483647;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  animation: asta-fb-escape-slidein 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes asta-fb-escape-slidein {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#asta-fb-escape-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(20, 20, 20, 0.92);
+  color: #fff;
+  border: 1px solid rgba(77, 159, 255, 0.4);
+  border-radius: 24px;
+  padding: 10px 14px 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  font-family: inherit;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+
+#asta-fb-escape-btn:hover {
+  background: rgba(77, 159, 255, 0.18);
+  border-color: rgba(77, 159, 255, 0.7);
+  transform: scale(1.04);
+}
+
+#asta-fb-escape .asta-fb-escape-icon {
+  font-size: 16px;
+  color: #4d9fff;
+  font-weight: 800;
+}
+
+#asta-fb-escape .asta-fb-escape-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: #4d9fff;
+  color: #000;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+
+/* ===== TRYB UCZENIA SIE: GATE 15 SEK ===== */
+#asta-study-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2a 50%, #2a0a1a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 24px;
+  text-align: center;
+  animation: asta-sg-fadein 0.3s ease-out;
+}
+
+@keyframes asta-sg-fadein {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#asta-study-gate.asta-sg-fading {
+  opacity: 0;
+  transition: opacity 0.4s ease-in;
+}
+
+#asta-study-gate .asta-sg-title {
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  background: linear-gradient(45deg, #4d9fff, #b34dff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
+}
+
+#asta-study-gate .asta-sg-msg {
+  font-size: 18px;
+  max-width: 560px;
+  line-height: 1.5;
+  margin-bottom: 36px;
+  opacity: 0.9;
+}
+
+#asta-study-gate .asta-sg-countdown {
+  font-size: 120px;
+  font-weight: 900;
+  color: #4d9fff;
+  line-height: 1;
+  margin-bottom: 28px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 40px rgba(77, 159, 255, 0.5);
+  animation: asta-sg-pulse 1s ease-in-out infinite;
+}
+
+@keyframes asta-sg-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+#asta-study-gate .asta-sg-hint {
+  font-size: 13px;
+  opacity: 0.55;
+  font-style: italic;
+}
